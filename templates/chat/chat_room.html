@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>الدردشة مع الطبيب - البيطري</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f3f4f6;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .page {
+            max-width: 900px;
+            margin: 24px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient(to left, #22c55e, #059669);
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header-main {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+        }
+
+        .chat-subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .chat-header-side a {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        .chat-header-side a:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .messages-wrapper {
+            flex: 1;
+            padding: 16px 20px;
+            background: #e5e7eb;
+            overflow-y: auto;
+        }
+
+        .date-separator {
+            text-align: center;
+            margin: 12px 0;
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .message-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .message-row.me {
+            justify-content: flex-end;
+        }
+
+        .message-row.other {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 10px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .message-bubble.me {
+            background: #22c55e;
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-bubble.other {
+            background: #ffffff;
+            color: #111827;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-meta {
+            margin-top: 4px;
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .message-meta.me {
+            text-align: left;
+        }
+
+        .message-meta.other {
+            text-align: right;
+        }
+
+        .sender-badge {
+            font-size: 11px;
+            margin-bottom: 3px;
+            color: #9ca3af;
+        }
+
+        .sender-badge.me {
+            text-align: left;
+        }
+
+        .sender-badge.other {
+            text-align: right;
+        }
+
+        .file-link {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #0ea5e9;
+            text-decoration: none;
+        }
+
+        .file-link:hover {
+            text-decoration: underline;
+        }
+
+        .chat-footer {
+            border-top: 1px solid #e5e7eb;
+            padding: 10px 14px;
+            background: #f9fafb;
+        }
+
+        .messages-bar {
+            margin-bottom: 8px;
+        }
+
+        .messages-bar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .messages-bar li {
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .chat-form textarea {
+            flex: 1;
+            min-height: 40px;
+            max-height: 100px;
+            resize: vertical;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .chat-form textarea:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+        }
+
+        .chat-form-right {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .chat-form input[type="file"] {
+            font-size: 11px;
+        }
+
+        .btn-send {
+            border: none;
+            background: #22c55e;
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-send:hover {
+            background: #16a34a;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <header class="chat-header">
+        <div class="chat-header-main">
+            {% if request.user == consultation.doctor %}
+                <h1 class="chat-title">
+                    الدردشة مع العميل {{ consultation.client.username }}
+                </h1>
+                <div class="chat-subtitle">
+                    أنت مسجّل كـ <strong>طبيب</strong> • فئة الحيوان: {{ consultation.category.name }}
+                </div>
+            {% else %}
+                <h1 class="chat-title">
+                    الدردشة مع الدكتور {{ consultation.doctor.username }}
+                </h1>
+                <div class="chat-subtitle">
+                    أنت مسجّل كـ <strong>عميل</strong> • فئة الحيوان: {{ consultation.category.name }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="chat-header-side">
+            <a href="{% url 'consultations:my_consultations' %}">الرجوع إلى استشاراتي</a>
+        </div>
+    </header>
+
+    <div class="messages-wrapper">
+
+        {# رسائل Django (نجاح/خطأ) #}
+        {% if messages %}
+            <div class="messages-bar">
+                <ul>
+                    {% for m in messages %}
+                        {% if 'error' in m.tags %}
+                            <li style="background:#fee2e2;color:#b91c1c;">
+                                {{ m }}
+                            </li>
+                        {% else %}
+                            <li>{{ m }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {# رسائل الدردشة الفعلية #}
+        {% if chat_messages %}
+            {% for msg in chat_messages %}
+                <div class="message-row {% if msg.sender == request.user %}me{% else %}other{% endif %}">
+                    <div class="message-bubble {% if msg.sender == request.user %}me{% else %}other{% endif %}">
+                        <div class="sender-badge {% if msg.sender == request.user %}me{% else %}other{% endif %}">
+                            {% if msg.sender == request.user %}
+                                أنت
+                            {% else %}
+                                الدكتور {{ msg.sender.username }}
+                            {% endif %}
+                        </div>
+
+                        {% if msg.text %}
+                            <div>{{ msg.text|linebreaksbr }}</div>
+                        {% endif %}
+
+                        {% if msg.file %}
+                            <a href="{{ msg.file.url }}" class="file-link" target="_blank">
+                                🔗 ملف مرفق
+                            </a>
+                        {% endif %}
+
+                        <div class="message-meta {% if msg.sender == request.user %}me{% else %}other{% endif %}">
+                            {{ msg.created_at|date:"Y-m-d H:i" }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="date-separator">لا توجد رسائل بعد، ابدأ بكتابة أول رسالة 👋</p>
+        {% endif %}
+    </div>
+
+    <footer class="chat-footer">
+        <form method="post" enctype="multipart/form-data" class="chat-form">
+            {% csrf_token %}
+            <textarea name="text" placeholder="اكتب رسالتك هنا..."></textarea>
+            <div class="chat-form-right">
+                <input type="file" name="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx">
+                <button type="submit" class="btn-send">إرسال</button>
+            </div>
+        </form>
+    </footer>
+
+</div>
+
+<script>
+    // التمرير تلقائيًا لأسفل صندوق الرسائل بعد تحميل الصفحة
+    const messagesWrapper = document.querySelector('.messages-wrapper');
+    if (messagesWrapper) {
+        messagesWrapper.scrollTop = messagesWrapper.scrollHeight;
+    }
+</script>
+
+</body>
+</html>

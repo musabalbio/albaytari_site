@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>اختيار فئة الحيوان - البيطري</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #e0f2fe 0, #f3f4f6 45%, #f9fafb 100%);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        .page-wrapper {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 16px 40px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: #fff;
+        }
+        .category-card {
+            border-radius: 18px;
+            border: none;
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            cursor: pointer;
+            background: #ffffff;
+        }
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 55px rgba(15, 23, 42, 0.18);
+        }
+        .category-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: #ecfdf3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        .category-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .category-text {
+            font-size: 13px;
+            color: #6b7280;
+            margin: 0;
+        }
+        .hint-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            background: #ecfdf3;
+            color: #166534;
+            padding: 6px 10px;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">اختيار فئة الحيوان</h5>
+
+            <div class="d-flex gap-2">
+                <a href="{% url 'home' %}" class="btn btn-light btn-sm">
+                    الصفحة الرئيسية
+                </a>
+                <a href="{% url 'consultations:my_consultations' %}" class="btn btn-outline-light btn-sm">
+                    استشاراتي
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <!-- رسائل Django -->
+            {% if messages %}
+                <div class="mb-3">
+                    {% for message in messages %}
+                        <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-success{% endif %} py-2 mb-2">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <div class="hint-badge">
+                    <span>🐾</span>
+                    <span>اختر نوع الحيوان ليظهر لك الأطباء المتخصصون في نفس الفئة.</span>
+                </div>
+            </div>
+
+            <!-- عنوان بسيط -->
+            <h6 class="mb-3">
+                ما هو نوع الحيوان الذي تريد الاستشارة عنه؟
+            </h6>
+
+            <!-- شبكة الفئات -->
+            {% if categories %}
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                    {% for cat in categories %}
+                        <div class="col">
+                            <a href="{% url 'consultations:choose_doctor' cat.id %}"
+                               class="text-decoration-none text-reset">
+                                <div class="category-card p-3 h-100">
+                                    <div class="category-icon">
+                                        🐾
+                                    </div>
+                                    <div class="category-name">
+                                        {{ cat.name }}
+                                    </div>
+                                    <p class="category-text">
+                                        سيتم توجيه استشارتك إلى طبيب متخصص في هذه الفئة.
+                                    </p>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-muted">
+                    لا توجد فئات حيوانات مضافة حاليًا. يرجى التواصل مع الإدارة لإضافتها.
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

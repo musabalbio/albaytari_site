@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>إنشاء حساب جديد - البيطري</title>
+</head>
+<body>
+<h1>إنشاء حساب عميل جديد</h1>
+
+{% if messages %}
+    <ul>
+        {% for message in messages %}
+            <li style="color: {% if 'error' in message.tags %}red{% else %}green{% endif %};">
+                {{ message }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {# مهم: نحمل قيمة next من الـ view لو موجودة #}
+    {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+
+    <p>
+        <label for="id_username">اسم المستخدم:</label><br>
+        <input id="id_username" type="text" name="username" required>
+    </p>
+
+    <p>
+        <label for="id_email">البريد الإلكتروني:</label><br>
+        <input id="id_email" type="email" name="email" required>
+    </p>
+
+    <p>
+        <label for="id_password">كلمة المرور:</label><br>
+        <input id="id_password" type="password" name="password" required>
+    </p>
+
+    <p>
+        <label for="id_password2">تأكيد كلمة المرور:</label><br>
+        <input id="id_password2" type="password" name="password2" required>
+    </p>
+
+    <button type="submit">إنشاء حساب</button>
+</form>
+
+<p>
+    لديك حساب بالفعل؟
+    <a href="{% url 'accounts:client_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+        تسجيل الدخول
+    </a>
+</p>
+</body>
+</html>

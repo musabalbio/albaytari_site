@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>اختيار الطبيب - {{ category.name }} | البيطري</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #e0f2fe 0, #f3f4f6 45%, #f9fafb 100%);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        .page-wrapper {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 16px 40px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: #fff;
+        }
+        .doc-card {
+            border-radius: 18px;
+            border: none;
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            background: #ffffff;
+            height: 100%;
+        }
+        .doc-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 55px rgba(15, 23, 42, 0.18);
+        }
+        .doc-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 999px;
+            background: #ecfdf3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-left: 8px;
+        }
+        .doc-name {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .doc-title {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .doc-bio {
+            font-size: 13px;
+            color: #4b5563;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+        .category-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 6px 11px;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-1">اختيار الطبيب لفئة: {{ category.name }}</h5>
+                <div class="small mt-1">
+                    اختر الطبيب الأنسب لحالتك، ثم ابدأ الاستشارة فورًا عبر الدردشة.
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="{% url 'home' %}" class="btn btn-light btn-sm">
+                    الصفحة الرئيسية
+                </a>
+                <a href="{% url 'consultations:choose_category' %}" class="btn btn-outline-light btn-sm">
+                    تغيير فئة الحيوان
+                </a>
+                <a href="{% url 'consultations:my_consultations' %}" class="btn btn-outline-light btn-sm">
+                    استشاراتي
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <!-- رسائل Django -->
+            {% if messages %}
+                <div class="mb-3">
+                    {% for message in messages %}
+                        <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-success{% endif %} py-2 mb-2">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <span class="category-pill">
+                    🐾 فئة الحيوان: {{ category.name }}
+                </span>
+            </div>
+
+            {% if doctors %}
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                    {% for doc in doctors %}
+                        <div class="col">
+                            <div class="doc-card p-3 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="doc-avatar">
+                                            🩺
+                                        </div>
+                                        <div>
+                                            <div class="doc-name">
+                                                د. {{ doc.user.get_full_name|default:doc.user.username }}
+                                            </div>
+                                            <div class="doc-title">
+                                                {% if doc.speciality %}
+                                                    {{ doc.speciality }}
+                                                {% elif doc.title %}
+                                                    {{ doc.title }}
+                                                {% else %}
+                                                    طبيب بيطري متخصص في {{ category.name }}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {% if doc.bio %}
+                                        <div class="doc-bio">
+                                            {{ doc.bio }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mt-2 d-grid">
+                                    <a href="{% url 'consultations:start_consultation' category.id doc.user.id %}"
+                                       class="btn btn-success btn-sm">
+                                        بدء الاستشارة مع هذا الطبيب
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-warning">
+                    لا يوجد أطباء متاحون حاليًا لهذه الفئة من الحيوانات.
+                    يرجى اختيار فئة أخرى أو المحاولة لاحقًا.
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

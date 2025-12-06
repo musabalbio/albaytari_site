@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>تسجيل الدخول - البيطري</title>
+</head>
+<body>
+<h1>تسجيل الدخول</h1>
+
+{% if messages %}
+    <ul>
+        {% for message in messages %}
+            <li style="color: {% if 'error' in message.tags %}red{% else %}green{% endif %};">
+                {{ message }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+
+    {# لو في next جاي من الرابط نحفظه في حقل مخفي #}
+    {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+
+    <p>
+        <label for="id_username">اسم المستخدم أو البريد الإلكتروني:</label><br>
+        <input type="text" name="username" id="id_username" required>
+    </p>
+
+    <p>
+        <label for="id_password">كلمة المرور:</label><br>
+        <input type="password" name="password" id="id_password" required>
+    </p>
+
+    <button type="submit">دخول</button>
+</form>
+
+<p>
+    لا تملك حسابًا؟
+    <a href="{% url 'accounts:client_signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+        إنشاء حساب جديد
+    </a>
+</p>
+</body>
+</html>
